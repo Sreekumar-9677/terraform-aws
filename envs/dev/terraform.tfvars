@@ -2,7 +2,7 @@ project     = "mysite"
 environment = "dev"
 region      = "ap-south-1"
 
-alarm_email = "you@example.com"
+alarm_email = "sreekumarsree096@gmail.com"
 
 # Network
 vpc_cidr                = "10.10.0.0/16"
