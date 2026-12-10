@@ -21,7 +21,7 @@ jobs:
     name: fmt + security scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: tfv
         run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
@@ -59,7 +59,7 @@ jobs:
         shell: bash
         working-directory: envs/${{ matrix.env }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: tfv
         working-directory: .
