@@ -1,0 +1,5 @@
+# Replace with your GitHub user or team. Required reviews are enforced by branch protection.
+/.github/      @your-github-user
+/envs/prod/    @your-github-user
+/modules/      @your-github-user
+/bootstrap/    @your-github-user

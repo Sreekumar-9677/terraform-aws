@@ -1,0 +1,42 @@
+name: terraform-apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "envs/**"
+      - "modules/**"
+      - ".terraform-version"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+# One apply at a time; never cancel a running apply.
+concurrency:
+  group: terraform-apply
+  cancel-in-progress: false
+
+# Which environments are active is controlled by the repo variable DEPLOY_ENVS
+# e.g. ["dev"]  or  ["dev","stage","prod"]   (default: dev only)
+jobs:
+  dev:
+    if: ${{ contains(fromJSON(vars.DEPLOY_ENVS || '["dev"]'), 'dev') }}
+    uses: ./.github/workflows/_apply.yml
+    with:
+      env: dev
+
+  stage:
+    needs: dev
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(vars.DEPLOY_ENVS || '["dev"]'), 'stage') }}
+    uses: ./.github/workflows/_apply.yml
+    with:
+      env: stage
+
+  prod:
+    needs: stage
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(vars.DEPLOY_ENVS || '["dev"]'), 'prod') }}
+    uses: ./.github/workflows/_apply.yml
+    with:
+      env: prod

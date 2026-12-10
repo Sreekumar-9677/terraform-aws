@@ -1,0 +1,43 @@
+name: apply-environment
+
+on:
+  workflow_call:
+    inputs:
+      env:
+        required: true
+        type: string
+
+jobs:
+  apply:
+    name: apply (${{ inputs.env }})
+    runs-on: ubuntu-latest
+    # Approval rules (required reviewers) are configured on this GitHub Environment.
+    environment: ${{ inputs.env }}
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: envs/${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: tfv
+        working-directory: .
+        run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ steps.tfv.outputs.version }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+      - run: terraform init -input=false -backend-config=backend.hcl
+
+      - run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+
+      - run: terraform apply -input=false -lock-timeout=5m tfplan

@@ -1,0 +1,46 @@
+name: terraform-drift
+
+# Daily check: fails (and GitHub emails you) if real AWS no longer matches the code.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: drift (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(vars.DEPLOY_ENVS || '["dev"]') }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: envs/${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: tfv
+        working-directory: .
+        run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ steps.tfv.outputs.version }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+      - run: terraform init -input=false -backend-config=backend.hcl
+
+      # exit code 2 = changes found (drift) -> job fails -> you get notified
+      - run: terraform plan -input=false -lock=false -detailed-exitcode
