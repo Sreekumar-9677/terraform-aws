@@ -27,7 +27,7 @@ jobs:
         working-directory: .
         run: echo "version=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ steps.tfv.outputs.version }}
 
