@@ -5,7 +5,7 @@ Pull-request driven Terraform for AWS: VPC + ALB + Auto Scaling Group (nginx) + 
 ```
 bootstrap/   run once: state bucket + GitHub OIDC roles
 modules/     network, web, monitoring (written once)
-envs/        dev, stage, prod (only values + state differ)
+envs/        dev, stage, prod (only values + state differ))
 .github/     plan on PR, apply on merge, daily drift check
 ```
 
